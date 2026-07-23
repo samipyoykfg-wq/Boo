@@ -1,0 +1,51 @@
+name: 🔥 SSH Session (Stable - Falcon Edition)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ssh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360  # 6 ساعات كحد أقصى
+
+    steps:
+      - name: ⚡ تحديث النظام بسرعة
+        run: |
+          sudo apt update -y
+          sudo apt install -y tmate curl
+
+      - name: 🔥 تشغيل SSH (ثابت ومستقر)
+        run: |
+          echo "=============================="
+          echo "🦅 الصقر يحلق - SSH SESSION"
+          echo "=============================="
+
+          # بدء الجلسة
+          tmate -S /tmp/tmate.sock new-session -d
+
+          # الانتظار حتى تصبح الجلسة جاهزة
+          tmate -S /tmp/tmate.sock wait tmate-ready
+
+          # استخراج روابط SSH و WEB
+          SSH_LINK=$(tmate -S /tmp/tmate.sock display -p '#{tmate_ssh}')
+          WEB_LINK=$(tmate -S /tmp/tmate.sock display -p '#{tmate_web}')
+
+          echo ""
+          echo "🔐 SSH LINK:"
+          echo "$SSH_LINK"
+          echo ""
+          echo "🌐 WEB LINK:"
+          echo "$WEB_LINK"
+          echo ""
+
+          # ============================================
+          # 🔥 الحفاظ على الجلسة نشطة (بدون تعطّل)
+          # ============================================
+          echo "🔄 الحفاظ على الجلسة نشطة لمدة 6 ساعات..."
+
+          # حلقة لا نهائية لمنع انتهاء الجلسة
+          while true; do
+            # إرسال إشارة keep-alive كل 60 ثانية
+            tmate -S /tmp/tmate.sock send-keys "echo '🦅 الصقر يحلق...'" Enter
+            sleep 60
+          done
